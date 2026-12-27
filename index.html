@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Family Life</title>
-<meta name="claude:search" content="Startseite einer persönlichen Lebens- und Familien-App mit dem Blick auf einen Tag. Oben stehen die wichtigsten Aufgaben des Tages aus allen Bereichen, jede mit farbiger Bereichsmarke, Frist und Haken. Daneben eine Tagesleiste mit den Terminen aus dem Kalender, die heute fälligen Aufgaben aus Todoist und Links in die einzelnen Bereiche. Helle, ruhige Gestaltung mit sonnengelbem Akzent. Auch bekannt als Tagesübersicht, Heute-Ansicht, Cockpit oder Morgenbriefing.">
+<meta name="claude:search" content="Startseite einer persönlichen Lebens- und Familien-App mit dem Blick auf einen Tag. Oben stehen die wichtigsten Aufgaben des Tages aus allen Bereichen, jede mit farbiger Bereichsmarke, Frist und Haken. Daneben eine Tagesleiste mit den Terminen aus dem Kalender, das Wetter am gewählten Ort, die heute fälligen Aufgaben aus Todoist und Links in die einzelnen Bereiche. Die Farben lassen sich umschalten: hell mit sonnengelbem Akzent, Nachtblau mit Kupfer oder dunkel. Auch bekannt als Tagesübersicht, Heute-Ansicht, Cockpit oder Morgenbriefing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Figtree:wght@400..700&family=Instrument+Sans:wght@400..700&family=Playfair+Display:wght@500..700&display=swap" rel="stylesheet">
+<script>try{var l=localStorage.getItem("mfl:look");if(l==="ki"||l==="dunkel")document.documentElement.dataset.look=l}catch(e){}</script>
 <style>
 :root{
   /* Layout: ein Tagesblatt. Links die Rangliste der wichtigsten Aufgaben (Fokus 1 bis 3 groß, der Rest darunter),
@@ -37,6 +38,20 @@
   --bg:#111613;--sheet:#1a211d;--soft:#232c26;--line:#333f37;--ink:#eef1ea;--muted:#a5afa7;
   --sun-ink:#f3c65a;--alert:#ff9a8d;color-scheme:dark;
 }
+/* Gewählte Farbwelten. Sie stehen nach den Themenblöcken und gelten unabhängig vom Thema des Geräts. */
+:root[data-look="dunkel"]{
+  --bg:#111613;--sheet:#1a211d;--soft:#232c26;--line:#333f37;--ink:#eef1ea;--muted:#a5afa7;
+  --sun-ink:#f3c65a;--alert:#ff9a8d;color-scheme:dark;
+}
+:root[data-look="ki"]{
+  /* Beratung lokale KI: Elfenbein, Nachtblau, Kupfer */
+  --bg:#f8f5f1;--sheet:#fffdfb;--soft:#eae4dd;--line:#d8cfc5;--ink:#111b33;--muted:#535867;
+  --sun:#d98a5b;--on-sun:#111b33;--sun-ink:#8a421a;--alert:#a03a1e;
+  --display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  color-scheme:light;
+}
+:root[data-look="ki"] h1{font-weight:500;letter-spacing:-.015em}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:lining-nums tabular-nums;overflow-x:clip}
@@ -52,7 +67,9 @@ a{color:inherit;text-underline-offset:3px}
 claude-header,.top{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 16px;background:var(--ink);color:var(--bg);--claude-background:var(--ink);--claude-color:var(--bg);--claude-font-family:var(--body);--claude-height:36px}
 .brand{font:600 18px/1 var(--display);letter-spacing:-.01em;white-space:nowrap}
 .brand i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sun);margin-right:9px;vertical-align:0}
-.stand{margin-left:auto;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px}
+.look span{opacity:.8}
+.look select{height:28px;max-width:46vw;padding:0 6px;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);border-radius:6px;background:var(--ink);color:var(--bg);font:600 14px var(--body)}
 
 main{max-width:1180px;margin:0 auto;padding:28px 16px 72px}
 .kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
@@ -80,7 +97,7 @@ h1{font:600 clamp(2.4rem,7.5vw,4rem)/1 var(--display);letter-spacing:-.025em;tex
 .blatt{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .titel{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
 h2{font:600 1.25rem/1.2 var(--display);letter-spacing:-.01em}
-.titel small{font-size:13px;color:var(--muted);white-space:nowrap}
+.titel small{font-size:13px;color:var(--muted);text-align:right}
 .leer{color:var(--muted);padding:8px 0}
 
 /* Aufgabenzeilen */
@@ -120,11 +137,37 @@ input[type=checkbox]:disabled{opacity:.45;cursor:default}
 .bereich a{font-weight:600;font-size:14px}
 .blatt>ul>li:first-child{border-top:0}
 
+/* Wetter */
+.wi{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wi .s{stroke:var(--sun-ink)}
+.wetter .jetzt{display:flex;align-items:center;gap:14px;margin:6px 0 2px}
+.wetter .jetzt .wi{font-size:56px}
+.wetter .grad{font:600 3.2rem/1 var(--display);letter-spacing:-.02em}
+.wetter .jetzt b{display:block;font-weight:600;font-size:1.05rem;line-height:1.3}
+.vorschau{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.vorschau li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:14px}
+.vorschau li[aria-current="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.vorschau .wi{font-size:26px}
+.vorschau b{font-weight:600}
+.vorschau small{color:var(--muted);font-size:12.5px}
+.fuss{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--muted)}
+.fuss .tun{margin-left:auto;display:flex;gap:14px}
+.link{border:0;background:none;padding:6px 0;font-weight:600;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.link+.link{margin-left:0}
+.ortform{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ortform label{flex:1 1 160px;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.ortform input{height:40px;padding:0 10px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);font-size:16px;font-weight:400;color:var(--ink)}
+
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:#18201c;color:#f3f4ef;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 #toast.an{display:flex}
 #toast button{border:0;background:transparent;color:#f0b429;font-weight:700;padding:4px}
 
-@media (max-width:860px){.raster{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  /* einspaltig: das Wetter rückt vor die Rangliste */
+  .raster{display:flex;flex-direction:column}
+  .spalte{display:contents}
+  .wetter{order:-1}
+}
 @media (max-width:560px){
   .zeile{grid-template-columns:auto 26px minmax(0,1fr)}
   .zeile .btn{grid-column:3;justify-self:start;margin-top:8px}
@@ -140,7 +183,13 @@ input[type=checkbox]:disabled{opacity:.45;cursor:default}
 <body>
 <claude-header class="top">
   <span class="brand"><i aria-hidden="true"></i>My Family Life</span>
-  <span class="stand" id="stand" role="status">Verbinde …</span>
+  <label class="look" for="look"><span>Farben</span>
+    <select id="look">
+      <option value="">Standard</option>
+      <option value="ki">Beratung lokale KI</option>
+      <option value="dunkel">Dunkel</option>
+    </select>
+  </label>
 </claude-header>
 <main id="app"></main>
 <div id="toast" role="status"><span></span><button type="button" id="zurueck">Rückgängig</button></div>
@@ -160,6 +209,17 @@ const BEREICHE = {
   familie: { name: 'Familie',               was: 'Familien Cockpit',        url: 'https://familie.rex-regnum.com' }
 };
 const KALENDER = 'Google Calendar', TODOIST = 'Todoist';
+const ORT_VORGABE = 'Delbrück', WETTER_ALTER = 3 * 3600000;   // nach drei Stunden wird das Wetter beim Öffnen neu geholt
+const P = 'stroke-width="1.7"', WOLKE = '<path d="M7 16.5h10.2a4 4 0 0 0 .6-8A5.6 5.6 0 0 0 7.2 10 3.3 3.3 0 0 0 7 16.5z"/>';
+const SYMBOLE = {
+  sonne: '<circle class="s" cx="12" cy="12" r="4.2"/><path class="s" d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/>',
+  heiter: '<circle class="s" cx="8" cy="8" r="3"/><path class="s" d="M8 2.2v1.5M2.2 8h1.5M3.9 3.9L5 5M12.1 3.9L11 5"/><path d="M9 19.5h8.2a3.6 3.6 0 0 0 .5-7.2 5 5 0 0 0-9.4 1.3A3 3 0 0 0 9 19.5z"/>',
+  wolken: '<path d="M7 18.5h10.2a4 4 0 0 0 .6-8 5.6 5.6 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18.5z"/>',
+  regen: WOLKE + '<path class="s" d="M8.5 19l-.8 2.3M12.5 19l-.8 2.3M16.5 19l-.8 2.3"/>',
+  schnee: WOLKE + '<path class="s" stroke-width="2.6" d="M8 19.6h.01M12 19.6h.01M16 19.6h.01M10 22h.01M14 22h.01"/>',
+  gewitter: WOLKE + '<path class="s" d="M12.6 17.2l-2 3h2.8l-1.8 2.8"/>',
+  nebel: '<path d="M7 13.5h10.2a4 4 0 0 0 .6-8A5.6 5.6 0 0 0 7.2 7 3.3 3.3 0 0 0 7 13.5z"/><path class="s" d="M5 17h14M7 20.5h10"/>'
+};
 
 /* ---------- Helfer ---------- */
 const app = document.getElementById('app');
@@ -190,9 +250,13 @@ let cursor = heute(), filter = '';
 const kal = { stand: 'pending', items: [], tag: '', um: 0, fehler: null };
 const td = { stand: 'pending', items: [], tag: '', um: 0, fehler: null, namen: null };
 let rueck = null;
+let sample = null, sampleDa = false;
+let einst = { ort: ORT_VORGABE, look: '' }, einstDa = false, wetterDa = false;
+const wetter = { stand: 'pending', daten: null, um: 0, ort: '', fehler: '' };   // pending | laedt | ok | fehler | aus
+let ortOffen = false, ortEntwurf = '', autoWetter = '';
 
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ d: cursor, f: filter, am: heute() }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ d: cursor, f: filter, am: heute(), oo: ortOffen, oe: ortEntwurf }));
 
 /* ---------- Tagesdaten aus der eigenen Datenbank ---------- */
 function tagesblatt() {
@@ -216,7 +280,7 @@ async function verbinde() {
   const klar = () => { clearTimeout(uhr); dbStand = 'ok'; };
   const kaputt = () => { clearTimeout(uhr); dbStand = 'fehler'; male(); };
   try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
-  if (!db) { clearTimeout(uhr); dbStand = 'aus'; male(); return; }
+  if (!db) { clearTimeout(uhr); dbStand = 'aus'; einstDa = wetterDa = true; male(); pruefeWetter(false); return; }
   db.collection('tage').onSnapshot(s => {
     if (!s.docs.length && s.metadata && s.metadata.fromCache) return;
     klar(); tage = new Map(s.docs.map(x => [x.id, x.data()])); male();
@@ -224,6 +288,108 @@ async function verbinde() {
   db.collection('haken').onSnapshot(s => {
     haken = {}; s.docs.forEach(x => { haken[x.id] = x.data(); }); male();
   }, kaputt);
+  const still = () => { einstDa = wetterDa = true; male(); pruefeWetter(false); };
+  db.doc('einstellungen/ich').onSnapshot(s => {
+    if (!s.exists && s.metadata && s.metadata.fromCache) return;
+    const d = s.exists ? s.data() : {};
+    einst = { ort: typeof d.ort === 'string' && d.ort.trim() ? d.ort.trim().slice(0, 60) : ORT_VORGABE, look: d.look === 'ki' || d.look === 'dunkel' ? d.look : '' };
+    einstDa = true; zeigeLook(einst.look); male(); pruefeWetter(false);
+  }, still);
+  db.doc('wetter/aktuell').onSnapshot(s => {
+    if (!s.exists && s.metadata && s.metadata.fromCache) return;
+    const d = s.exists ? s.data() : null;
+    if (d && d.daten && wetter.stand !== 'laedt') { wetter.daten = d.daten; wetter.um = Number(d.um) || 0; wetter.ort = String(d.ort || ''); wetter.stand = 'ok'; }
+    wetterDa = true; male(); pruefeWetter(false);
+  }, still);
+}
+
+/* ---------- Farbwelt ---------- */
+const lookWahl = document.getElementById('look');
+function zeigeLook(v) {
+  if (v) document.documentElement.dataset.look = v; else delete document.documentElement.dataset.look;
+  lookWahl.value = v;
+  try { v ? localStorage.setItem('mfl:look', v) : localStorage.removeItem('mfl:look'); } catch {}
+}
+function speichereEinst() {
+  if (!db || !einstDa) return;
+  db.doc('einstellungen/ich').set({ ort: einst.ort, look: einst.look }).catch(() => melde('Die Einstellung gilt nur für jetzt, sie wurde nicht gespeichert.'));
+}
+lookWahl.addEventListener('change', () => { einst.look = lookWahl.value; zeigeLook(einst.look); speichereEinst(); });
+try { lookWahl.value = document.documentElement.dataset.look || ''; } catch {}
+
+/* ---------- Wetter: Claude sucht es im Web, das Ergebnis liegt für alle Geräte in der Datenbank ---------- */
+function wetterFrage(ort) {
+  return `Suche im Web das aktuelle Wetter und die Vorhersage für den Ort „${ort}“. Heute ist der ${heute()}, Zeitzone Europe/Berlin. ` +
+    'Antworte nur mit einem JSON-Objekt in genau dieser Form, ohne weiteren Text:\n' +
+    '{"gefunden": true, "ort": "Name des Orts wie in der Quelle", "jetzt": {"temp": 3, "gefuehlt": 0, "zustand": "leichter Regen", "symbol": "regen", "wind": 14}, ' +
+    '"tage": [{"datum": "JJJJ-MM-TT", "min": 1, "max": 5, "regen": 70, "zustand": "bedeckt", "symbol": "wolken"}], "quelle": {"name": "Name der Wetterseite", "url": "https://…"}}\n' +
+    'Regeln: Temperaturen in Grad Celsius, Wind in km/h, regen ist die Regenwahrscheinlichkeit in Prozent. tage enthält heute und die zwei folgenden Tage. ' +
+    'symbol ist genau eines von: sonne, heiter, wolken, regen, schnee, gewitter, nebel. zustand hat höchstens vier Wörter und ist deutsch. ' +
+    'Fehlt ein Wert in den Quellen, setze null und schätze nicht. Findest du den Ort nicht, antworte {"gefunden": false}.';
+}
+function liesWetter(w) {
+  if (!w || typeof w !== 'object' || w.gefunden === false) return null;
+  const zahl = x => typeof x === 'number' && isFinite(x) ? Math.round(x) : null;
+  const text = (x, n) => typeof x === 'string' ? x.trim().slice(0, n) : '';
+  const sym = x => Object.prototype.hasOwnProperty.call(SYMBOLE, x) ? x : 'wolken';
+  const j = w.jetzt && typeof w.jetzt === 'object' ? w.jetzt : {};
+  const tage = arr(w.tage).filter(t => t && /^\d{4}-\d\d-\d\d$/.test(t.datum || '')).slice(0, 3)
+    .map(t => ({ datum: t.datum, min: zahl(t.min), max: zahl(t.max), regen: zahl(t.regen), zustand: text(t.zustand, 40), symbol: sym(t.symbol) }));
+  const jetzt = zahl(j.temp) == null ? null : { temp: zahl(j.temp), gefuehlt: zahl(j.gefuehlt), zustand: text(j.zustand, 40), symbol: sym(j.symbol), wind: zahl(j.wind) };
+  if (!jetzt && !tage.length) return null;
+  const q = w.quelle && typeof w.quelle === 'object' ? w.quelle : {};
+  return { ort: text(w.ort, 60), jetzt, tage, quelle: { name: text(q.name, 40), url: sicher(text(q.url, 300)) || '' } };
+}
+function wetterFehler(e) {
+  const c = e && e.code;
+  if (c === 'not_granted' || c === 'sampling_disabled' || c === 'not_declared' || c === 'capability_disabled' || c === 'capability_removed' || c === 'web_search_unavailable') return 'aus';
+  if (c === 'rate_limited') return 'Dein Claude-Kontingent ist gerade ausgeschöpft. Versuch es später noch einmal.';
+  if (c === 'session_expired') return 'Bitte melde dich in Claude neu an.';
+  return 'Das Wetter ließ sich nicht abrufen.';
+}
+async function pruefeWetter(manuell) {
+  if (!einstDa || !wetterDa || wetter.stand === 'laedt') return;
+  const ort = einst.ort, passt = wetter.daten && wetter.ort === ort;
+  if (!sample) { if (sampleDa && !passt && wetter.stand !== 'aus') { wetter.stand = 'aus'; male(); } return; }
+  if (!manuell) {
+    if (passt && Date.now() - wetter.um < WETTER_ALTER) return;
+    if (autoWetter === ort) return;            // je Laden und Ort höchstens ein Versuch von allein
+    autoWetter = ort;
+  }
+  wetter.stand = 'laedt'; wetter.fehler = ''; male();
+  try {
+    const roh = await sample.json(wetterFrage(ort), { webSearch: true, cache: manuell ? { gcTime: WETTER_ALTER, refresh: true } : { gcTime: WETTER_ALTER } });
+    const daten = liesWetter(roh);
+    if (einst.ort !== ort) { wetter.stand = passt ? 'ok' : 'pending'; male(); pruefeWetter(true); return; }
+    if (!daten) { wetter.stand = 'fehler'; wetter.fehler = `Für „${ort}“ habe ich kein Wetter gefunden. Prüfe die Schreibweise.`; if (!passt) wetter.daten = null; }
+    else {
+      wetter.daten = daten; wetter.um = Date.now(); wetter.ort = ort; wetter.stand = 'ok';
+      if (db) db.doc('wetter/aktuell').set({ ort, um: wetter.um, daten }).catch(() => {});
+    }
+  } catch (e) {
+    const f = wetterFehler(e);
+    if (f === 'aus') { wetter.stand = 'aus'; if (!passt) wetter.daten = null; }
+    else { wetter.stand = 'fehler'; wetter.fehler = f; if (!passt) wetter.daten = null; }
+  }
+  male();
+}
+async function starteWetter() {
+  let s = null;
+  try { s = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch { s = null; }
+  let lim = null;
+  if (s) { try { lim = await s.limits(); } catch { lim = null; } }
+  sample = s && lim && lim.webSearch ? s : null; sampleDa = true;
+  pruefeWetter(false);
+  male();
+}
+function setzeOrt(roh) {
+  const ort = String(roh || '').replace(/[\u0000-\u001f"„“”<>{}\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!ort) return;
+  ortOffen = false; ortEntwurf = '';
+  if (ort === einst.ort) { male(); return; }
+  einst.ort = ort; speichereEinst();
+  if (wetter.ort !== ort) { wetter.daten = null; wetter.stand = sample ? 'pending' : 'aus'; }
+  male(); pruefeWetter(true);
 }
 
 /* ---------- Kalender und Todoist, live über die Konnektoren ---------- */
@@ -356,13 +522,54 @@ function liveHinweis(q, dienst, neu) {
     el('button', { type: 'button', class: 'btn', 'data-fk': 'neu-' + dienst, text: 'Erneut versuchen', onclick: neu }));
   return null;
 }
+function symbol(name) {
+  const span = el('span', { 'aria-hidden': 'true' });
+  span.innerHTML = `<svg class="wi" viewBox="0 0 24 24">${SYMBOLE[Object.prototype.hasOwnProperty.call(SYMBOLE, name) ? name : 'wolken']}</svg>`;   // feste Zeichnung, kein fremder Text
+  return span.firstChild;
+}
+const grad = x => x == null ? '–' : x + '°';
+function wetterkarte() {
+  const jetzt = heute(), w = wetter.daten && wetter.ort === einst.ort ? wetter.daten : null;
+  const kopf = el('div', { class: 'titel' }, el('h2', { id: 't-wetter', text: 'Wetter' }), el('small', { text: einst.ort }));
+  const teile = [kopf];
+  if (w) {
+    const tag = w.tage.find(t => t.datum === cursor);
+    if (cursor === jetzt && w.jetzt) teile.push(el('div', { class: 'jetzt' }, symbol(w.jetzt.symbol), el('span', { class: 'grad', text: grad(w.jetzt.temp) }),
+      el('div', {}, el('b', { text: w.jetzt.zustand || 'Aktuell' }),
+        el('div', { class: 'meta', text: [w.jetzt.gefuehlt != null && `gefühlt ${grad(w.jetzt.gefuehlt)}`, w.jetzt.wind != null && `Wind ${w.jetzt.wind} km/h`].filter(Boolean).join(' · ') }))));
+    else if (tag) teile.push(el('div', { class: 'jetzt' }, symbol(tag.symbol), el('span', { class: 'grad', text: grad(tag.max) }),
+      el('div', {}, el('b', { text: tag.zustand || 'Vorhersage' }),
+        el('div', { class: 'meta', text: [tag.min != null && `nachts ${grad(tag.min)}`, tag.regen != null && `Regen ${tag.regen} %`].filter(Boolean).join(' · ') }))));
+    else teile.push(el('p', { class: 'leer', text: 'Für diesen Tag liegt keine Vorhersage vor.' }));
+    if (w.tage.length) teile.push(el('ul', { class: 'vorschau', 'aria-label': 'Vorhersage' }, w.tage.map(t => el('li', { 'aria-current': t.datum === cursor ? 'true' : null },
+      el('small', { text: t.datum === jetzt ? 'Heute' : F.wd.format(parse(t.datum)).slice(0, 2) + ', ' + F.kurz.format(parse(t.datum)) }), symbol(t.symbol),
+      el('b', { text: `${grad(t.max)} / ${grad(t.min)}` }), el('small', { text: t.regen != null ? `Regen ${t.regen} %` : t.zustand })))));
+  }
+  if (wetter.stand === 'laedt') teile.push(el('p', { class: 'live', role: 'status', text: w ? 'Aktualisiert …' : `Claude sucht das Wetter für ${einst.ort} …` }));
+  else if (wetter.stand === 'fehler') teile.push(el('p', { class: 'live', role: 'status', text: wetter.fehler }));
+  else if (wetter.stand === 'aus' && !w) teile.push(el('p', { class: 'live', text: 'Das Wetter lässt sich in dieser Ansicht nicht abrufen. Öffne die Seite angemeldet in Claude und erlaube die Websuche.' }));
+  else if (!w) teile.push(el('p', { class: 'live', text: 'Lädt …' }));
+  const alt = w && wetter.um ? (iso(new Date(wetter.um)) === jetzt ? '' : F.kurz.format(new Date(wetter.um)) + ', ') + F.zeit.format(new Date(wetter.um)) + ' Uhr' : '';
+  teile.push(el('div', { class: 'fuss' },
+    alt && el('span', { text: 'Stand ' + alt }),
+    w && w.quelle.url ? el('a', { href: w.quelle.url, text: w.quelle.name || 'Quelle' }) : null,
+    el('span', { class: 'tun' }, el('button', { type: 'button', class: 'link', 'data-fk': 'ort-auf', 'aria-expanded': String(ortOffen), text: 'Ort ändern', onclick: () => { ortOffen = !ortOffen; ortEntwurf = ''; zeichne(); const f = document.getElementById('ort'); if (f) f.focus(); } }),
+    el('button', { type: 'button', class: 'link', 'data-fk': 'wetter-neu', text: 'Aktualisieren', disabled: !sample || wetter.stand === 'laedt', onclick: () => pruefeWetter(true) }))));
+  if (ortOffen) teile.push(el('form', { class: 'ortform', onsubmit: e => { e.preventDefault(); setzeOrt(document.getElementById('ort').value); } },
+    el('label', { for: 'ort' }, 'Ort für das Wetter',
+      el('input', { type: 'text', id: 'ort', 'data-fk': 'ort', maxlength: '60', autocomplete: 'off', enterkeyhint: 'done', placeholder: einst.ort, value: ortEntwurf, oninput: e => { ortEntwurf = e.target.value; } })),
+    el('button', { type: 'submit', class: 'btn dunkel', 'data-fk': 'ort-ok', text: 'Übernehmen' }),
+    el('button', { type: 'button', class: 'btn', 'data-fk': 'ort-zu', text: 'Abbrechen', onclick: () => { ortOffen = false; ortEntwurf = ''; zeichne(); } })));
+  return el('section', { class: 'blatt wetter', 'aria-labelledby': 't-wetter' }, teile);
+}
 const um = q => q.stand === 'ok' && q.um ? `Stand ${F.zeit.format(new Date(q.um))} Uhr` : q.stand === 'laedt' && q.items.length ? 'Aktualisiert …' : '';
 
 /* ---------- Zeichnen ---------- */
 let raf = 0;
 function male() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; zeichne(); }); }
 function zeichne() {
-  const fokusEl = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null;
+  const aktiv = document.activeElement, fokusEl = aktiv && app.contains(aktiv) && aktiv.dataset ? aktiv.dataset.fk : null;
+  let marke0 = null; if (fokusEl === 'ort') { try { marke0 = [aktiv.selectionStart, aktiv.selectionEnd]; } catch {} }
   const jetzt = heute(), tag = parse(cursor), blatt = tagesblatt(), d = blatt ? blatt.d : null;
   const prios = arr(d && d.prioritaeten).filter(x => x && x.id && x.titel && BEREICHE[x.bereich]);
   const aufgaben = td.items.map(t => ({ t, bereich: bereichVon(t) }));
@@ -398,7 +605,7 @@ function zeichne() {
   const sicht = prios.filter(x => !filter || x.bereich === filter), top = sicht.slice(0, 3), rest = sicht.slice(3);
   const offen = sicht.filter(x => !fertig(x.id)).length;
   const fokus = el('section', { class: 'blatt fokus', 'aria-labelledby': 't-fokus' },
-    el('div', { class: 'titel' }, el('h2', { id: 't-fokus', text: filter ? 'Fokus: ' + BEREICHE[filter].name : 'Fokus heute' }), sicht.length ? el('small', { text: offen ? `${offen} von ${sicht.length} offen` : 'Alles erledigt' }) : null),
+    el('div', { class: 'titel' }, el('h2', { id: 't-fokus', text: filter ? 'Fokus: ' + BEREICHE[filter].name : 'Fokus heute' }), sicht.length ? el('small', { text: (offen ? `${offen} von ${sicht.length} offen` : 'Alles erledigt') + (d && d.uhrzeit ? ` · Briefing ${blatt.genau ? '' : F.kurz.format(parse(blatt.id)) + ', '}${d.uhrzeit} Uhr` : '') }) : null),
     top.length ? el('ol', {}, top.map((x, i) => zeile(x, i + 1))) : el('p', { class: 'leer', text: dbStand === 'ok' ? 'Für diesen Tag steht keine Rangliste bereit.' : 'Noch nichts zu sehen.' }));
   const weiter = rest.length ? el('section', { class: 'blatt rest', 'aria-labelledby': 't-rest' },
     el('div', { class: 'titel' }, el('h2', { id: 't-rest', text: 'Außerdem wichtig' })), el('ol', {}, rest.map((x, i) => zeile(x, i + 4)))) : null;
@@ -429,12 +636,8 @@ function zeichne() {
       el('a', { href: sicher(b.url), text: 'Öffnen', 'aria-label': b.name + ' öffnen' })))));
 
   app.replaceChildren(...[kopf, lead, hinweis ? el('p', { class: 'hinweis' + (dbStand === 'fehler' ? ' schlecht' : ''), role: 'status', text: hinweis }) : null, chips,
-    el('div', { class: 'raster' }, el('div', { class: 'spalte' }, fokus, weiter), el('div', { class: 'spalte' }, termine, faellig, bereiche))].filter(Boolean));
-  if (fokusEl) { const f = app.querySelector(`[data-fk="${CSS.escape(fokusEl)}"]`); if (f) f.focus({ preventScroll: true }); }
-
-  const st = document.getElementById('stand');
-  st.textContent = dbStand === 'pending' ? 'Verbinde …' : dbStand === 'aus' ? 'Nicht angemeldet' : dbStand === 'fehler' ? 'Keine Verbindung'
-    : d && d.uhrzeit ? `Briefing von ${blatt.genau ? '' : F.kurz.format(parse(blatt.id)) + ', '}${d.uhrzeit} Uhr` : 'Kein Briefing für diesen Tag';
+    el('div', { class: 'raster' }, el('div', { class: 'spalte' }, fokus, weiter), el('div', { class: 'spalte' }, wetterkarte(), termine, faellig, bereiche))].filter(Boolean));
+  if (fokusEl) { const f = app.querySelector(`[data-fk="${CSS.escape(fokusEl)}"]`); if (f) { f.focus({ preventScroll: true }); if (marke0) { try { f.setSelectionRange(marke0[0], marke0[1]); } catch {} } } }
 }
 function gehe(tag) {
   cursor = tag;
@@ -463,10 +666,12 @@ setInterval(() => { if (!document.hidden) male(); }, 5 * 60000);   // hält die 
 function start(alt) {
   if (alt && alt.am === heute() && /^\d{4}-\d\d-\d\d$/.test(alt.d || '')) cursor = alt.d;   // am nächsten Morgen öffnet die Seite wieder auf heute
   if (alt && typeof alt.f === 'string') filter = alt.f;
+  if (alt && alt.oo) { ortOffen = true; ortEntwurf = typeof alt.oe === 'string' ? alt.oe.slice(0, 60) : ''; }
   app.classList.add('rein'); setTimeout(() => app.classList.remove('rein'), 600);
   zeichne();
   verbinde();
   starteLive();
+  starteWetter();
 }
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 </script>
