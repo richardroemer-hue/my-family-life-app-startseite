@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Family Life</title>
+<meta name="claude:search" content="Startseite einer persönlichen Lebens- und Familien-App mit dem Blick auf einen Tag. Oben stehen die wichtigsten Aufgaben des Tages aus allen Bereichen, jede mit farbiger Bereichsmarke, Frist und Haken. Daneben eine Tagesleiste mit den Terminen aus dem Kalender, die heute fälligen Aufgaben aus Todoist und Links in die einzelnen Bereiche. Helle, ruhige Gestaltung mit sonnengelbem Akzent. Auch bekannt als Tagesübersicht, Heute-Ansicht, Cockpit oder Morgenbriefing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: ein Tagesblatt. Links die Rangliste der wichtigsten Aufgaben (Fokus 1 bis 3 groß, der Rest darunter),
+     rechts der Tag selbst: Tagesleiste mit Terminen, Fälliges aus Todoist, die Bereiche.
+     Die Seite bleibt neutral, Farbe tragen nur die Bereichsmarken und das Sonnengelb für „jetzt“. */
+  --bg:#f3f4ef;
+  --sheet:#ffffff;
+  --soft:#e8eae2;
+  --line:#d7dbd1;
+  --ink:#18201c;
+  --muted:#58615b;
+  --sun:#f0b429;
+  --on-sun:#231a00;
+  --sun-ink:#7a5200;
+  --alert:#b3261e;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111613;--sheet:#1a211d;--soft:#232c26;--line:#333f37;--ink:#eef1ea;--muted:#a5afa7;
+    --sun-ink:#f3c65a;--alert:#ff9a8d;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111613;--sheet:#1a211d;--soft:#232c26;--line:#333f37;--ink:#eef1ea;--muted:#a5afa7;
+  --sun-ink:#f3c65a;--alert:#ff9a8d;color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:lining-nums tabular-nums;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* Bereichsfarben, aus den jeweiligen Seiten übernommen */
+.b-rex{--c:#5c1018;--on:#fbf7ee}.b-ki{--c:#111d3a;--on:#f8f5f1}.b-psy{--c:#f6c9c8;--on:#2a1712}
+.b-privat{--c:#3e6b57;--on:#fff}.b-firma{--c:#6b7078;--on:#fff}.b-plan{--c:#d98a5b;--on:#111b33}.b-familie{--c:#0f766e;--on:#fff}
+
+claude-header,.top{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 16px;background:var(--ink);color:var(--bg);--claude-background:var(--ink);--claude-color:var(--bg);--claude-font-family:var(--body);--claude-height:36px}
+.brand{font:600 18px/1 var(--display);letter-spacing:-.01em;white-space:nowrap}
+.brand i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sun);margin-right:9px;vertical-align:0}
+.stand{margin-left:auto;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+main{max-width:1180px;margin:0 auto;padding:28px 16px 72px}
+.kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sun-ink)}
+h1{font:600 clamp(2.4rem,7.5vw,4rem)/1 var(--display);letter-spacing:-.025em;text-wrap:balance}
+.step{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);font-weight:600;font-size:15px;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.dunkel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.lead{margin:22px 0 0;padding:14px 18px;border-left:5px solid var(--sun);background:var(--sheet);border-radius:0 10px 10px 0;max-width:74ch}
+.lead small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.lead p{font-size:1.15rem;font-weight:500;line-height:1.4}
+.hinweis{margin-top:12px;color:var(--muted);font-size:14px;max-width:74ch}
+.hinweis.schlecht{color:var(--alert);font-weight:600}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 18px}
+.chips button{display:flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--sheet);font-size:14px;font-weight:600}
+.chips button i{width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid color-mix(in srgb,var(--ink) 50%,transparent)}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.raster{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:20px;align-items:start}
+.spalte{display:flex;flex-direction:column;gap:20px}
+.blatt{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.titel{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+h2{font:600 1.25rem/1.2 var(--display);letter-spacing:-.01em}
+.titel small{font-size:13px;color:var(--muted);white-space:nowrap}
+.leer{color:var(--muted);padding:8px 0}
+
+/* Aufgabenzeilen */
+.zeile{display:grid;grid-template-columns:auto 26px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.zeile:first-of-type{border-top:0}
+.nr{font:600 2rem/1 var(--display);width:1.2em;color:var(--ink);padding-top:2px}
+.rest .nr{font-size:1.05rem;color:var(--muted);padding-top:5px;width:1.6em}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:4px 0 0;border:2px solid var(--ink);border-radius:7px;background:var(--sheet) center/16px no-repeat;cursor:pointer}
+input[type=checkbox]:checked{background-color:var(--sun);border-color:var(--sun);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.5' fill='none' stroke='%23231a00' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+input[type=checkbox]:disabled{opacity:.45;cursor:default}
+.marke{display:inline-block;font-size:12.5px;font-weight:700;line-height:1.3;padding:2px 9px;border-radius:5px;background:var(--c,var(--soft));color:var(--on,var(--ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on,var(--ink)) 35%,transparent)}
+.zeile strong{display:block;font-size:1.12rem;font-weight:600;line-height:1.3;margin:5px 0 2px}
+.fokus .zeile strong{font-size:1.25rem}
+.meta{font-size:14px;color:var(--muted)}
+.meta .spaet{color:var(--alert);font-weight:700}
+.zu strong,.zu .meta{text-decoration:line-through;color:var(--muted)}
+.zu .marke{opacity:.55}
+.zeile .btn{align-self:center;min-height:36px;font-size:14px;white-space:nowrap}
+
+/* Tagesleiste */
+.leiste{position:relative;height:46px;margin:10px 0 4px}
+.leiste .bahn{position:absolute;left:0;right:0;top:14px;height:14px;border-radius:7px;background:var(--soft)}
+.leiste .block{position:absolute;top:14px;height:14px;min-width:6px;border-radius:7px;background:var(--ink)}
+.leiste .jetzt{position:absolute;top:6px;width:3px;height:30px;margin-left:-1px;border-radius:2px;background:var(--sun);box-shadow:0 0 0 2px var(--sheet)}
+.leiste span{position:absolute;top:32px;font-size:11px;color:var(--muted);transform:translateX(-50%)}
+.leiste span:first-of-type{transform:none}.leiste span:last-of-type{transform:translateX(-100%)}
+.termin{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.termin time{font-weight:600;font-size:14px;padding-top:1px}
+.termin b{font-weight:600}
+.termin small{display:block;color:var(--muted);font-size:13px}
+.klein{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.klein b{display:block;font-weight:600;line-height:1.3}
+.live{display:flex;flex-direction:column;gap:10px;align-items:flex-start;color:var(--muted);font-size:14px;padding:6px 0}
+.bereich{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bereich i{width:14px;height:14px;border-radius:4px;background:var(--c);border:1px solid color-mix(in srgb,var(--ink) 50%,transparent)}
+.bereich b{font-weight:600}.bereich small{display:block;color:var(--muted);font-size:13px}
+.bereich a{font-weight:600;font-size:14px}
+.blatt>ul>li:first-child{border-top:0}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:none;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:#18201c;color:#f3f4ef;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+#toast.an{display:flex}
+#toast button{border:0;background:transparent;color:#f0b429;font-weight:700;padding:4px}
+
+@media (max-width:860px){.raster{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .zeile{grid-template-columns:auto 26px minmax(0,1fr)}
+  .zeile .btn{grid-column:3;justify-self:start;margin-top:8px}
+  .blatt{padding:16px}
+}
+@media (prefers-reduced-motion:no-preference){
+  main.rein .blatt,main.rein .lead{animation:auf .4s cubic-bezier(.23,1,.32,1) both}
+  main.rein .spalte:last-child .blatt{animation-delay:70ms}
+  @keyframes auf{from{opacity:.4;transform:translateY(8px)}}
+}
+</style>
+</head>
+<body>
+<claude-header class="top">
+  <span class="brand"><i aria-hidden="true"></i>My Family Life</span>
+  <span class="stand" id="stand" role="status">Verbinde …</span>
+</claude-header>
+<main id="app"></main>
+<div id="toast" role="status"><span></span><button type="button" id="zurueck">Rückgängig</button></div>
+
+<script>
+'use strict';
+/* ---------- Feste Angaben ---------- */
+const CHAT = 'https://claude.ai/chat/dcd73fe3-5426-3a5e-84fc-f33b45aed442';
+const PROJEKTE = 'https://claude.ai/artifact/Y32ZhkFS6rynm2SNAyko7s';
+const BEREICHE = {
+  rex:     { name: 'Rex Regnum',            was: 'Webshop',                 url: PROJEKTE + '#rex' },
+  ki:      { name: 'Beratung lokale KI',    was: 'Nebentätigkeit',          url: PROJEKTE + '#ki' },
+  psy:     { name: 'Psychotherapie mit KI', was: 'Anleitungen für Praxen',  url: PROJEKTE + '#psy' },
+  privat:  { name: 'Privat',                was: 'Haus, Finanzen, Gemeinde',url: PROJEKTE + '#privat' },
+  firma:   { name: 'Bio-Circle',            was: 'Beruf',                   url: PROJEKTE + '#firma' },
+  plan:    { name: 'Jahresplan',            was: '80/20 Planer 2027',       url: 'https://claude.ai/artifact/UopfmeXUyCjXJy7dYxngi1' },
+  familie: { name: 'Familie',               was: 'Familien Cockpit',        url: 'https://familie.rex-regnum.com' }
+};
+const KALENDER = 'Google Calendar', TODOIST = 'Todoist';
+
+/* ---------- Helfer ---------- */
+const app = document.getElementById('app');
+const arr = x => Array.isArray(x) ? x : [];
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const plus = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const heute = () => iso(new Date());
+const fmt = o => new Intl.DateTimeFormat('de-DE', o);
+const F = { wd: fmt({ weekday: 'long' }), tag: fmt({ day: 'numeric', month: 'long' }), kurz: fmt({ day: 'numeric', month: 'numeric' }), lang: fmt({ weekday: 'long', day: 'numeric', month: 'long' }), zeit: fmt({ hour: '2-digit', minute: '2-digit' }) };
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = String(v);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k);
+  return e;
+}
+const sicher = u => /^https:\/\//.test(u || '') ? u : null;
+
+/* ---------- Zustand ---------- */
+let db = null, mcp = null, dbStand = 'pending';       // pending | ok | aus | fehler
+let tage = new Map(), haken = {};
+let cursor = heute(), filter = '';
+const kal = { stand: 'pending', items: [], tag: '', um: 0, fehler: null };
+const td = { stand: 'pending', items: [], tag: '', um: 0, fehler: null, namen: null };
+let rueck = null;
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ d: cursor, f: filter, am: heute() }));
+
+/* ---------- Tagesdaten aus der eigenen Datenbank ---------- */
+function tagesblatt() {
+  if (tage.has(cursor)) return { d: tage.get(cursor), id: cursor, genau: true };
+  if (cursor === heute()) {
+    const id = [...tage.keys()].filter(k => k < cursor).sort().pop();
+    if (id) return { d: tage.get(id), id, genau: false };
+  }
+  return null;
+}
+const fertig = id => !!(haken[id] && haken[id].erledigt);
+function setze(id, box) {
+  const an = box.checked;
+  box.disabled = true;
+  db.doc('haken/' + id).set({ erledigt: an, am: heute() })
+    .catch(() => { box.checked = !an; melde('Der Haken wurde nicht gespeichert. Bitte noch einmal versuchen.'); })
+    .finally(() => { box.disabled = false; });
+}
+async function verbinde() {
+  const uhr = setTimeout(() => { if (dbStand === 'pending') { dbStand = 'fehler'; male(); } }, 10000);
+  const klar = () => { clearTimeout(uhr); dbStand = 'ok'; };
+  const kaputt = () => { clearTimeout(uhr); dbStand = 'fehler'; male(); };
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) { clearTimeout(uhr); dbStand = 'aus'; male(); return; }
+  db.collection('tage').onSnapshot(s => {
+    if (!s.docs.length && s.metadata && s.metadata.fromCache) return;
+    klar(); tage = new Map(s.docs.map(x => [x.id, x.data()])); male();
+  }, kaputt);
+  db.collection('haken').onSnapshot(s => {
+    haken = {}; s.docs.forEach(x => { haken[x.id] = x.data(); }); male();
+  }, kaputt);
+}
+
+/* ---------- Kalender und Todoist, live über die Konnektoren ---------- */
+function nutzlast(r) {
+  let p = r && (r.structuredContent != null ? r.structuredContent : r.payload);
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch { p = null; } }
+  if (!p || typeof p !== 'object') for (const b of arr(r && r.content)) if (b && b.type === 'text') { try { p = JSON.parse(b.text); break; } catch {} }
+  return p && typeof p === 'object' ? p : {};
+}
+const verweigert = c => ['needs_reauth', 'server_not_connected', 'selection_required', 'server_not_found', 'not_in_manifest', 'blocked_by_policy', 'approval_required', 'consent_required', 'not_granted', 'user_changed'].includes(c);
+function fehlertext(err, dienst) {
+  const c = err && err.code;
+  if (c === 'needs_reauth') return `${dienst} muss neu verbunden werden. Das geht in Claude unter Einstellungen, Konnektoren.`;
+  if (c === 'server_not_connected' || c === 'selection_required' || c === 'server_not_found') return `${dienst} ist in deinem Claude-Konto nicht verbunden. Füge den Konnektor in den Einstellungen hinzu und lade dann neu.`;
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'consent_required' || c === 'not_granted') return `Der Zugriff auf ${dienst} ist für diese Seite noch nicht erlaubt.`;
+  if (c === 'blocked_by_policy' || c === 'held_export' || c === 'capability_disabled' || c === 'capability_removed') return `${dienst} steht in dieser Ansicht nicht zur Verfügung.`;
+  if (c === 'rate_limited' || c === 'server_unavailable' || c === 'upstream_error') return `${dienst} ist gerade nicht erreichbar.`;
+  return `${dienst} ließ sich nicht laden.`;
+}
+async function lade(q, dienst, tool, input, lies) {
+  const tag = cursor;
+  if (q.tag !== tag) q.items = [];
+  q.tag = tag; q.stand = 'laedt'; q.fehler = null; male();
+  try {
+    const r = await mcp.callTool(dienst, tool, input);
+    if (cursor !== tag) return;
+    q.items = lies(nutzlast(r)); q.stand = 'ok'; q.um = (r && r.cache && r.cache.storedAt) || Date.now();
+  } catch (e) {
+    if (cursor !== tag) return;
+    q.stand = 'fehler'; q.fehler = e || {};
+    if (verweigert(q.fehler.code)) q.items = [];
+  }
+  male();
+}
+const ladeKalender = () => lade(kal, KALENDER, 'list_events',
+  { startTime: cursor + 'T00:00:00', endTime: cursor + 'T23:59:59', orderBy: 'startTime', pageSize: 50 },
+  p => arr(p.events).filter(e => e && e.status !== 'cancelled'));
+async function ladeTodoist() {
+  if (!td.namen) {
+    try {
+      const p = nutzlast(await mcp.callTool(TODOIST, 'get-overview', {})), n = {};
+      const nimm = (pr, inbox) => { if (!pr || !pr.id) return; n[pr.id] = { name: inbox ? 'Eingang' : pr.name }; arr(pr.sections).forEach(s => { if (s && s.id) n[s.id] = { name: s.name }; }); };
+      nimm(p.inbox, true); arr(p.projects).forEach(x => nimm(x));
+      td.namen = n;
+    } catch { /* Namen fehlen dann, die Aufgaben erscheinen trotzdem */ }
+  }
+  const input = cursor === heute() ? { startDate: 'today', daysCount: 1, limit: 50 } : { startDate: cursor, daysCount: 1, limit: 50, overdueOption: 'exclude-overdue' };
+  return lade(td, TODOIST, 'find-tasks-by-date', input, p => arr(p.tasks).filter(t => t && t.id && t.content));
+}
+function ladeLive() { if (!mcp) return; ladeKalender(); ladeTodoist(); }
+async function starteLive() {
+  try { mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch { mcp = null; }
+  if (!mcp) { kal.stand = td.stand = 'aus'; male(); return; }
+  ladeLive();
+}
+function ort(t) {
+  const n = td.namen || {}, p = n[t.projectId], s = n[t.sectionId];
+  return [p && p.name, s && s.name].filter(Boolean).join(' · ');
+}
+function bereichVon(t) {
+  const p = (td.namen || {})[t.projectId], name = (p && p.name) || '';
+  return name === 'Rex Regnum' ? 'rex' : /^80\/20/.test(name) ? 'plan' : 'privat';
+}
+async function erledige(t, box) {
+  box.disabled = true;
+  try {
+    await mcp.callTool(TODOIST, 'complete-tasks', { ids: [t.id] });
+    td.items = td.items.filter(x => x.id !== t.id);
+    male();
+    toast('In Todoist erledigt', async () => {
+      try { await mcp.callTool(TODOIST, 'uncomplete-tasks', { ids: [t.id] }); } catch { melde('Das Zurücknehmen ging nicht. Öffne die Aufgabe in Todoist.'); }
+      ladeTodoist();
+    });
+  } catch (e) {
+    box.checked = false; box.disabled = false;
+    melde(fehlertext(e, 'Todoist') + ' Die Aufgabe ist noch offen.');
+  }
+}
+
+/* ---------- Bausteine ---------- */
+const marke = k => el('span', { class: 'marke b-' + k, text: BEREICHE[k].name });
+function chat(text) {
+  return el('a', { class: 'btn', href: CHAT, text: 'Im Chat beauftragen', title: 'Kopiert den Auftrag. Im Chat einfügen und senden.',
+    onclick: () => { try { navigator.clipboard.writeText(text).catch(() => {}); } catch {} } });
+}
+function zeile(x, nr) {
+  const zu = fertig(x.id);
+  const box = el('input', { type: 'checkbox', id: 'h-' + x.id, 'data-fk': 'h-' + x.id, 'aria-label': 'Erledigt: ' + x.titel, checked: zu, disabled: !db, onchange: e => setze(x.id, e.target) });
+  return el('li', { class: 'zeile' + (zu ? ' zu' : '') },
+    el('span', { class: 'nr', text: nr, 'aria-hidden': 'true' }), box,
+    el('div', {}, marke(x.bereich), el('strong', { text: x.titel }),
+      el('div', { class: 'meta' }, x.bis && el('span', { class: x.dringend ? 'spaet' : '', text: x.bis }), x.bis && x.hinweis ? ' · ' : '', x.hinweis || '')),
+    !zu && (x.auftrag || x.titel) ? chat(x.auftrag || x.titel) : null);
+}
+function tagesleiste(events) {
+  const A = 6, Z = 24, pos = h => Math.max(0, Math.min(100, (h - A) / (Z - A) * 100));
+  const stunde = s => { const d = new Date(s); return d.getHours() + d.getMinutes() / 60; };
+  const box = el('div', { class: 'leiste', role: 'img', 'aria-label': 'Tagesleiste von 6 bis 24 Uhr mit den Terminen' }, el('div', { class: 'bahn' }));
+  for (const e of events) {
+    if (!e.start || !e.start.dateTime) continue;
+    const a = iso(new Date(e.start.dateTime)) < cursor ? A : stunde(e.start.dateTime);
+    const z = e.end && e.end.dateTime && iso(new Date(e.end.dateTime)) === cursor ? stunde(e.end.dateTime) : Z;
+    const b = el('div', { class: 'block', title: e.summary || '' });
+    b.style.left = pos(a) + '%'; b.style.width = Math.max(1.2, pos(z) - pos(a)) + '%';
+    box.append(b);
+  }
+  if (cursor === heute()) {
+    const n = new Date(), h = n.getHours() + n.getMinutes() / 60;
+    if (h >= A) { const j = el('div', { class: 'jetzt', title: 'Jetzt, ' + F.zeit.format(n) + ' Uhr' }); j.style.left = pos(h) + '%'; box.append(j); }
+  }
+  for (const h of [6, 9, 12, 15, 18, 21, 24]) { const s = el('span', { text: h }); s.style.left = pos(h) + '%'; box.append(s); }
+  return box;
+}
+function termin(e) {
+  let wann = 'ganztägig', mehr = '';
+  if (e.start && e.start.dateTime) {
+    wann = F.zeit.format(new Date(e.start.dateTime));
+    if (e.end && e.end.dateTime) wann += ' – ' + F.zeit.format(new Date(e.end.dateTime));
+  } else if (e.start && e.end && e.start.date && e.end.date) {
+    const bis = plus(e.end.date, -1);
+    if (bis > e.start.date) mehr = 'bis ' + F.kurz.format(parse(bis));
+  }
+  return el('li', { class: 'termin' }, el('time', { text: wann }),
+    el('div', {}, el('b', { text: e.summary || 'Ohne Titel' }), (e.location || mehr) && el('small', { text: [e.location, mehr].filter(Boolean).join(' · ') })));
+}
+function liveHinweis(q, dienst, neu) {
+  if (q.stand === 'aus') return el('p', { class: 'live', text: `${dienst} steht in dieser Ansicht nicht zur Verfügung. Öffne die Seite angemeldet in Claude.` });
+  if (q.stand === 'pending' || (q.stand === 'laedt' && !q.items.length)) return el('p', { class: 'live', text: 'Lädt …' });
+  if (q.stand === 'fehler') return el('div', { class: 'live' }, el('span', { text: fehlertext(q.fehler, dienst) }),
+    el('button', { type: 'button', class: 'btn', 'data-fk': 'neu-' + dienst, text: 'Erneut versuchen', onclick: neu }));
+  return null;
+}
+const um = q => q.stand === 'ok' && q.um ? `Stand ${F.zeit.format(new Date(q.um))} Uhr` : q.stand === 'laedt' && q.items.length ? 'Aktualisiert …' : '';
+
+/* ---------- Zeichnen ---------- */
+let raf = 0;
+function male() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; zeichne(); }); }
+function zeichne() {
+  const fokusEl = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null;
+  const jetzt = heute(), tag = parse(cursor), blatt = tagesblatt(), d = blatt ? blatt.d : null;
+  const prios = arr(d && d.prioritaeten).filter(x => x && x.id && x.titel && BEREICHE[x.bereich]);
+  const aufgaben = td.items.map(t => ({ t, bereich: bereichVon(t) }));
+
+  // Kopf
+  const rel = cursor === jetzt ? 'Heute' : cursor === plus(jetzt, 1) ? 'Morgen' : cursor === plus(jetzt, -1) ? 'Gestern' : '';
+  const kopf = el('header', { class: 'kopf' },
+    el('div', {}, el('p', { class: 'eyebrow', text: [rel, F.wd.format(tag)].filter(Boolean).join(' · ') }), el('h1', { text: F.tag.format(tag) })),
+    el('div', { class: 'step' },
+      el('button', { type: 'button', class: 'btn', 'data-fk': 'zurueck', 'aria-label': 'Einen Tag zurück', text: '‹', onclick: () => gehe(plus(cursor, -1)) }),
+      el('button', { type: 'button', class: 'btn', 'data-fk': 'heute', text: 'Heute', disabled: cursor === jetzt, onclick: () => gehe(heute()) }),
+      el('button', { type: 'button', class: 'btn', 'data-fk': 'vor', 'aria-label': 'Einen Tag weiter', text: '›', onclick: () => gehe(plus(cursor, 1)) }),
+      el('button', { type: 'button', class: 'btn', 'data-fk': 'neu', text: 'Aktualisieren', disabled: !mcp, onclick: ladeLive })));
+
+  let lead = null, hinweis = null;
+  if (d && d.wichtig) lead = el('div', { class: 'lead' }, el('small', { text: 'Das Wichtigste' }), el('p', { text: d.wichtig }));
+  if (dbStand === 'aus') hinweis = 'Die Aufgaben des Tages sind hier nicht erreichbar. Öffne die Seite angemeldet in Claude.';
+  else if (dbStand === 'fehler') hinweis = 'Die Aufgaben des Tages lassen sich gerade nicht laden. Bitte die Seite neu öffnen.';
+  else if (dbStand === 'pending') hinweis = 'Die Aufgaben des Tages werden geladen.';
+  else if (blatt && !blatt.genau) hinweis = `Für heute gibt es noch kein Briefing. Du siehst den Stand von ${F.lang.format(parse(blatt.id))}.`;
+  else if (!blatt) hinweis = cursor > jetzt ? 'Die Rangliste für diesen Tag entsteht erst mit dem Morgenbriefing. Termine und fällige Aufgaben siehst du schon.' : 'Für diesen Tag ist kein Briefing gespeichert.';
+
+  // Filter
+  const zahl = {};
+  prios.forEach(x => { if (!fertig(x.id)) zahl[x.bereich] = (zahl[x.bereich] || 0) + 1; });
+  aufgaben.forEach(a => { zahl[a.bereich] = (zahl[a.bereich] || 0) + 1; });
+  const da = Object.keys(BEREICHE).filter(k => prios.some(x => x.bereich === k) || aufgaben.some(a => a.bereich === k));
+  if (filter && !da.includes(filter)) filter = '';
+  const chip = (k, name) => el('button', { type: 'button', class: k ? 'b-' + k : '', 'data-fk': 'f-' + k, 'aria-pressed': String(filter === k), onclick: () => { filter = k; zeichne(); } }, k && el('i', { 'aria-hidden': 'true' }), name);
+  const chips = da.length > 1 ? el('div', { class: 'chips', role: 'group', 'aria-label': 'Nach Bereich filtern' }, chip('', 'Alle Bereiche'), da.map(k => chip(k, BEREICHE[k].name))) : el('div', { class: 'chips' });
+
+  // Linke Spalte: Rangliste
+  const sicht = prios.filter(x => !filter || x.bereich === filter), top = sicht.slice(0, 3), rest = sicht.slice(3);
+  const offen = sicht.filter(x => !fertig(x.id)).length;
+  const fokus = el('section', { class: 'blatt fokus', 'aria-labelledby': 't-fokus' },
+    el('div', { class: 'titel' }, el('h2', { id: 't-fokus', text: filter ? 'Fokus: ' + BEREICHE[filter].name : 'Fokus heute' }), sicht.length ? el('small', { text: offen ? `${offen} von ${sicht.length} offen` : 'Alles erledigt' }) : null),
+    top.length ? el('ol', {}, top.map((x, i) => zeile(x, i + 1))) : el('p', { class: 'leer', text: dbStand === 'ok' ? 'Für diesen Tag steht keine Rangliste bereit.' : 'Noch nichts zu sehen.' }));
+  const weiter = rest.length ? el('section', { class: 'blatt rest', 'aria-labelledby': 't-rest' },
+    el('div', { class: 'titel' }, el('h2', { id: 't-rest', text: 'Außerdem wichtig' })), el('ol', {}, rest.map((x, i) => zeile(x, i + 4)))) : null;
+
+  // Rechte Spalte: Termine, Todoist, Bereiche
+  const kh = liveHinweis(kal, 'Der Kalender', ladeKalender);
+  const termine = el('section', { class: 'blatt', 'aria-labelledby': 't-termine' },
+    el('div', { class: 'titel' }, el('h2', { id: 't-termine', text: 'Termine' }), el('small', { text: um(kal) })),
+    tagesleiste(kal.items),
+    kh || (kal.items.length ? el('ul', {}, kal.items.map(termin)) : el('p', { class: 'leer', text: 'Keine Termine an diesem Tag.' })));
+
+  const th = liveHinweis(td, 'Todoist', ladeTodoist);
+  const tdSicht = aufgaben.filter(a => !filter || a.bereich === filter);
+  const faellig = el('section', { class: 'blatt', 'aria-labelledby': 't-td' },
+    el('div', { class: 'titel' }, el('h2', { id: 't-td', text: 'Fällig in Todoist' }), el('small', { text: um(td) })),
+    th || (tdSicht.length ? el('ul', {}, tdSicht.map(({ t, bereich }) => {
+      const faelligAm = String(t.dueDate || '').slice(0, 10), spaet = faelligAm && faelligAm < jetzt;
+      return el('li', { class: 'klein' },
+        el('input', { type: 'checkbox', 'data-fk': 'td-' + t.id, 'aria-label': 'In Todoist erledigen: ' + t.content, onchange: e => erledige(t, e.target) }),
+        el('div', {}, el('b', { text: t.content }),
+          el('div', { class: 'meta' }, spaet && el('span', { class: 'spaet', text: 'überfällig seit ' + F.kurz.format(parse(faelligAm)) }), spaet && ort(t) ? ' · ' : '', ort(t) || (spaet ? '' : BEREICHE[bereich].name))));
+    })) : el('p', { class: 'leer', text: filter ? 'In diesem Bereich ist nichts fällig.' : 'Nichts fällig. Gut so.' })));
+
+  const bereiche = el('section', { class: 'blatt', 'aria-labelledby': 't-ber' },
+    el('div', { class: 'titel' }, el('h2', { id: 't-ber', text: 'Bereiche' })),
+    el('ul', {}, Object.entries(BEREICHE).map(([k, b]) => el('li', { class: 'bereich b-' + k }, el('i', { 'aria-hidden': 'true' }),
+      el('div', {}, el('b', { text: b.name }), el('small', { text: zahl[k] ? `${b.was} · ${zahl[k]} offen` : b.was })),
+      el('a', { href: sicher(b.url), text: 'Öffnen', 'aria-label': b.name + ' öffnen' })))));
+
+  app.replaceChildren(...[kopf, lead, hinweis ? el('p', { class: 'hinweis' + (dbStand === 'fehler' ? ' schlecht' : ''), role: 'status', text: hinweis }) : null, chips,
+    el('div', { class: 'raster' }, el('div', { class: 'spalte' }, fokus, weiter), el('div', { class: 'spalte' }, termine, faellig, bereiche))].filter(Boolean));
+  if (fokusEl) { const f = app.querySelector(`[data-fk="${CSS.escape(fokusEl)}"]`); if (f) f.focus({ preventScroll: true }); }
+
+  const st = document.getElementById('stand');
+  st.textContent = dbStand === 'pending' ? 'Verbinde …' : dbStand === 'aus' ? 'Nicht angemeldet' : dbStand === 'fehler' ? 'Keine Verbindung'
+    : d && d.uhrzeit ? `Briefing von ${blatt.genau ? '' : F.kurz.format(parse(blatt.id)) + ', '}${d.uhrzeit} Uhr` : 'Kein Briefing für diesen Tag';
+}
+function gehe(tag) {
+  cursor = tag;
+  app.classList.add('rein'); clearTimeout(gehe.t); gehe.t = setTimeout(() => app.classList.remove('rein'), 600);
+  zeichne(); ladeLive();
+}
+function melde(text) { toast(text, null); }
+function toast(text, zurueck) {
+  const t = document.getElementById('toast');
+  t.firstElementChild.textContent = text;
+  rueck = zurueck; document.getElementById('zurueck').hidden = !zurueck;
+  t.classList.add('an');
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.remove('an'); rueck = null; }, 7000);
+}
+document.getElementById('zurueck').addEventListener('click', () => {
+  const f = rueck; rueck = null; document.getElementById('toast').classList.remove('an');
+  if (f) f();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !mcp) return;
+  if (Date.now() - Math.max(kal.um, td.um) > 5 * 60000) ladeLive(); else male();
+});
+setInterval(() => { if (!document.hidden) male(); }, 5 * 60000);   // hält die Jetzt-Marke aktuell
+
+/* ---------- Start ---------- */
+function start(alt) {
+  if (alt && alt.am === heute() && /^\d{4}-\d\d-\d\d$/.test(alt.d || '')) cursor = alt.d;   // am nächsten Morgen öffnet die Seite wieder auf heute
+  if (alt && typeof alt.f === 'string') filter = alt.f;
+  app.classList.add('rein'); setTimeout(() => app.classList.remove('rein'), 600);
+  zeichne();
+  verbinde();
+  starteLive();
+}
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
